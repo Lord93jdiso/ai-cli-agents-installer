@@ -1,0 +1,69 @@
+name: Lint
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  bash:
+    name: Bash (shellcheck + smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Syntax check
+        run: bash -n install-ai-agents.sh
+
+      - name: ShellCheck
+        run: shellcheck -S style install-ai-agents.sh
+
+      - name: Executable bit
+        run: test -x install-ai-agents.sh
+
+      - name: Smoke test (--help / --list)
+        run: |
+          ./install-ai-agents.sh --help
+          ./install-ai-agents.sh --list
+
+      - name: Unknown option exits non-zero
+        run: |
+          if ./install-ai-agents.sh --definitely-not-an-option >/dev/null 2>&1; then
+            echo "expected a non-zero exit code"; exit 1
+          fi
+
+  powershell:
+    name: PowerShell (PSScriptAnalyzer + smoke test)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse check
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path ./install-ai-agents.ps1).Path, [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors | ForEach-Object { Write-Host $_ }; exit 1 }
+          Write-Host 'Parsed with no syntax errors.'
+
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser -SkipPublisherCheck
+          $r = Invoke-ScriptAnalyzer -Path ./install-ai-agents.ps1 -Severity Error,Warning `
+                 -ExcludeRule PSAvoidUsingInvokeExpression,PSAvoidUsingWriteHost,PSUseShouldProcessForStateChangingFunctions
+          if ($r) { $r | Format-Table -AutoSize | Out-String | Write-Host }
+          if ($r | Where-Object Severity -eq 'Error') { exit 1 }
+
+      - name: Smoke test (-List)
+        shell: pwsh
+        run: ./install-ai-agents.ps1 -List
+
+      - name: Smoke test on Windows PowerShell 5.1
+        shell: powershell
+        run: .\install-ai-agents.ps1 -List

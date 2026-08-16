@@ -1,0 +1,30 @@
+name: ➕ New agent request
+description: Suggest an AI CLI agent to add
+labels: ["enhancement", "new agent"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Agent name
+    validations:
+      required: true
+  - type: input
+    id: binary
+    attributes:
+      label: Command it installs
+      placeholder: "claude"
+    validations:
+      required: true
+  - type: input
+    id: install
+    attributes:
+      label: Official install method
+      placeholder: "npm i -g @vendor/agent  OR  curl -fsSL https://vendor.com/install.sh | bash"
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Docs / repository URL
+    validations:
+      required: true

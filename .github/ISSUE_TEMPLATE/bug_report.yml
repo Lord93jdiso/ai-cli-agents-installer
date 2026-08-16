@@ -1,0 +1,38 @@
+name: 🐛 Bug report
+description: Something went wrong while installing
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: shell
+    attributes:
+      label: Shell / version
+      placeholder: "bash 5.2 / zsh 5.9 / Windows PowerShell 5.1 / PowerShell 7.4"
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      placeholder: "claude, codex, aider, ..."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the exact command you ran and the full output.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
